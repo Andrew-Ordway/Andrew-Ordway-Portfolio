@@ -741,6 +741,31 @@
             object-fit: cover;
             display: block;
         }
+        /* YouTube embeds */
+        .yt-embed {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+        .yt-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .video-caption {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            margin-top: 12px;
+        }
     </style>
 </head>
 <body>
@@ -782,7 +807,7 @@
                     </div>
                     <div class="project-title">Seattle Hologram: 3D-Printed CAD City Model <span class="arrow">→</span></div>
                 </div>
-                <!-- Project 4: Fluid-Mechanical Dissection (in progress) -->
+                <!-- Project 4: Fluid-Mechanical Dissection -->
                 <div class="project-card" onclick="goTo('fmd')">
                     <div class="card-media upcoming-media">
                         <span class="card-number">04</span>
@@ -795,7 +820,7 @@
                     <div class="project-title">
                         <div>
                             Fluid-Mechanical Dissection: Craftsman String Trimmer
-                            <span class="project-status">MAE 3230, in progress (Fall 2026)</span>
+                            <span class="project-status">MAE 3230, Fall 2026</span>
                         </div>
                         <span class="arrow">→</span>
                     </div>
@@ -1259,12 +1284,24 @@
         <div class="container">
             <a href="#home" class="back-button">← Back to Portfolio</a>
             <div class="project-detail">
-                <div class="eyebrow">MAE 3230 &nbsp;·&nbsp; Fall 2026 &nbsp;·&nbsp; In Progress</div>
+                <div class="eyebrow">MAE 3230 &nbsp;·&nbsp; Fall 2026</div>
                 <h1>Fluid-Mechanical Dissection: Craftsman String Trimmer</h1>
             </div>
 
+            <div class="video-grid">
+                <div>
+                    <div class="yt-embed"><iframe src="https://www.youtube.com/embed/AxTfNx_G5Tg" title="Teardown video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+                    <p class="video-caption">Video 1: Teardown</p>
+                </div>
+                <div>
+                    <div class="yt-embed"><iframe src="https://www.youtube.com/embed/sc00YnXZngs" title="Fluid-mechanical dissection video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+                    <p class="video-caption">Video 2: Fluid-Mechanical Dissection</p>
+                </div>
+            </div>
+
             <div class="holo-block">
-                <p class="holo-text">For our MAE 3230 Fluid-Mechanical Dissection, our team (Mamadou Barry, Andrew Ordway, Faisal Alsayed, and Abdullah Alabdulqader) is taking apart a Craftsman string trimmer.</p>
+                <h2 class="holo-heading">Overview</h2>
+                <p class="holo-text">For our MAE 3230 fluid-mechanical dissection, my group took apart the two-stroke engine of a Craftsman string trimmer and traced how air, fuel, and exhaust move through it. I worked with Mamadou Barry, Faisal Alsayed, and Abdullah Alabdulqader. We dissected the engine together, including partially cutting open the muffler, and then divided the analysis by component: [Name] analyzed the carburetor and throttle valve, [Name] covered [component], [Name] handled [component], and I was responsible for the muffler. Together, the analyses showed how fluid mechanics governs each stage of the engine. In the carburetor, the venturi's pressure drop draws fuel in proportion to the airflow, which keeps the air-fuel ratio nearly constant while the throttle sets how much air enters. In the two-stroke cycle, the piston itself acts as the valve, so intake and exhaust happen in rapid pulses rather than as a steady flow. Those pulses carry the energy that the muffler must absorb. I modeled the muffler using Bernoulli's equation with a head loss term to capture the sudden expansion at the inlet and the losses from the bend, vena contracta, and exit jet at the curved outlet slot. The key thing I learned was that the muffler's losses are its purpose: it converts the energy of the exhaust pulses into heat instead of sound, at the cost of backpressure on the engine.</p>
             </div>
         </div>
     </div>
