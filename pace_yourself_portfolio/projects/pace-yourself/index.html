@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pace Yourself | Andrew Ordway | Mechanical Engineering Portfolio</title>
+    <meta name="description" content="Portfolio of Andrew Ordway, Mechanical Engineering student at Cornell University, featuring CAD design, mechanical systems, and prototyping projects.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Tries each path in data-fallback (separated by |) until one loads
+        function nextSrc(img) {
+            var list = (img.getAttribute('data-fallback') || '').split('|').filter(Boolean);
+            if (!list.length) { img.onerror = null; return; }
+            img.src = list.shift();
+            img.setAttribute('data-fallback', list.join('|'));
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #f7f5f1;
+            --surface: #ffffff;
+            --ink: #17181c;
+            --ink-soft: #5a5d64;
+            --ink-faint: #8a8d94;
+            --line: #e6e1d7;
+            --accent: #2c4a6e;
+            --accent-soft: #eaeff5;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px rgba(23, 24, 28, 0.06);
+            --shadow-md: 0 10px 30px rgba(23, 24, 28, 0.08);
+            --shadow-lg: 0 24px 60px rgba(23, 24, 28, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        a { color: inherit; }
+
+        img, video { max-width: 100%; }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(247, 245, 241, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 24px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .logo {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 19px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav a {
+            color: var(--ink-soft);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 9px 18px;
+            border-radius: 999px;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        nav a:hover {
+            color: var(--ink);
+            background: var(--accent-soft);
+        }
+
+        nav a.active {
+            color: #fff;
+            background: var(--accent);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 72px 60px 100px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 18px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 1.5px;
+            background: var(--accent);
+            display: inline-block;
+        }
+
+        .page-intro {
+            max-width: 640px;
+            margin-bottom: 56px;
+        }
+
+        .page-intro h1 {
+            font-size: 46px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .page-intro p {
+            font-size: 17px;
+            color: var(--ink);
+            line-height: 1.7;
+        }
+
+        /* Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 8px;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+
+        .project-card .card-media {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: #eae7df;
+        }
+
+        .project-image {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .project-card:hover .project-image {
+            transform: scale(1.06);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-family: 'Fraunces', serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(23, 24, 28, 0.55);
+            backdrop-filter: blur(4px);
+            padding: 5px 11px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        .project-title {
+            padding: 24px 24px 28px;
+            font-size: 19px;
+            font-weight: 500;
+            line-height: 1.4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .project-title .arrow {
+            font-family: Inter, sans-serif;
+            font-size: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:hover .project-title .arrow {
+            transform: translateX(4px);
+        }
+
+        /* Upcoming (in-progress) project card */
+        .project-card.upcoming {
+            cursor: default;
+        }
+
+        .project-card.upcoming:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+            border-color: var(--line);
+        }
+
+        .project-card .card-media.upcoming-media {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-soft);
+        }
+
+        .upcoming-media svg {
+            width: 60%;
+            height: auto;
+            opacity: 0.5;
+        }
+
+        .project-status {
+            display: block;
+            margin-top: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink-faint);
+        }
+
+        /* About Page */
+        .about-section {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-section h1 {
+            font-size: 52px;
+            font-weight: 500;
+            margin-bottom: 28px;
+        }
+
+        .about-text {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+        }
+
+        .about-image {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--line);
+        }
+
+        /* Project Detail Page */
+        .project-detail {
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto 48px;
+        }
+
+        .project-detail h1 {
+            font-size: 54px;
+            font-weight: 500;
+            line-height: 1.15;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        .project-description {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+            text-align: center;
+            max-width: 880px;
+            margin: 0 auto 80px;
+        }
+
+        .section-heading {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin: 0 0 44px;
+        }
+
+        .cad-section h2 {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .cad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-bottom: 72px;
+        }
+
+        .cad-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .cad-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+
+        .cad-embed {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #eae7df;
+            margin-bottom: 20px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .cad-title {
+            font-family: 'Fraunces', serif;
+            font-size: 21px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .cad-description {
+            font-size: 15px;
+            line-height: 1.65;
+            color: var(--ink);
+        }
+
+        .other-section {
+            margin-top: 56px;
+        }
+
+        .other-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .other-grid img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Seattle Hologram write-up sections */
+        .holo-block {
+            max-width: 880px;
+            margin: 0 auto 72px;
+            text-align: center;
+        }
+
+        .holo-block h2.holo-heading {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .holo-text {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+        }
+
+        .holo-media {
+            max-width: 720px;
+            margin: 32px auto 0;
+        }
+
+        .holo-media-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .holo-media video {
+            width: 100%;
+            max-height: 480px;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+
+        .holo-media-pair video {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+
+        .holo-media img,
+        .holo-media-pair img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tools Used */
+        .tools-groups {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .tools-group h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .tools-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tools-list li {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--ink);
+        }
+
+        /* Reflection */
+        .reflection {
+            max-width: 680px;
+            margin: 0 auto;
+            padding-left: 22px;
+            border-left: 3px solid var(--accent);
+            text-align: left;
+        }
+
+        .reflection p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--ink);
+        }
+
+        .reflection p + p {
+            margin-top: 14px;
+        }
+
+        /* Page Navigation */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 44px;
+            color: var(--ink-soft);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 9px 16px 9px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            color: var(--ink);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* BrahMos Image Grid */
+        .brahmos-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        .brahmos-images img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1024px) {
+            .portfolio-grid, .cad-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-section, .video-grid, .brahmos-images {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 18px 24px;
+            }
+
+            .container {
+                padding: 44px 24px 72px;
+            }
+
+            .portfolio-grid, .cad-grid, .other-grid, .brahmos-images, .holo-media-pair, .tools-groups {
+                grid-template-columns: 1fr;
+            }
+
+            .project-detail h1 {
+                font-size: 36px;
+            }
+
+            .about-section h1 {
+                font-size: 34px;
+            }
+
+            .page-intro h1 {
+                font-size: 34px;
+            }
+
+            .section-heading, .cad-section h2, .holo-block h2.holo-heading {
+                font-size: 28px;
+            }
+        }
+        /* Additional BrahMos content styles */
+        .intro-section {
+            margin: 25px 0;
+            text-align: justify;
+            color: var(--ink);
+        }
+
+        .intro-section p {
+            margin: 15px 0;
+        }
+
+        .diagram-container {
+            text-align: center;
+            margin: 48px 0;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+        }
+
+        .diagram-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .calc-section {
+            margin: 32px 0;
+            padding: 5px 0;
+        }
+
+        .given-data {
+            margin: 20px 0;
+            padding: 18px 20px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .final-answer {
+            margin: 10px 0;
+            padding: 12px 16px;
+            background-color: var(--accent-soft);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .explanation {
+            margin: 20px 0;
+            padding: 18px 20px;
+            background-color: #f4f8fb;
+            border-left: 3px solid var(--accent);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            text-align: justify;
+            color: var(--ink);
+        }
+
+        /* ===== FRACTIONS ===== */
+        .fraction {
+            display: inline-block;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .fraction .num {
+            display: block;
+            border-bottom: 1px solid black;
+            padding: 0 4px;
+        }
+
+        .fraction .den {
+            display: block;
+            padding: 0 4px;
+        }
+
+        /* ===== SQUARE ROOT ===== */
+        .sqrt {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .sqrt::before {
+            content: "√";
+            display: inline-block;
+            font-size: 1.2em;
+            line-height: 0.8;
+            margin-right: -3px;
+            vertical-align: middle;
+        }
+
+        .sqrt .radicand {
+            display: inline-block;
+            border-top: 1.5px solid currentColor;
+            padding: 2px 6px 0 6px;
+            white-space: nowrap;
+        }
+        .video-grid video {
+            max-height: 480px;
+            height: auto;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+        /* Project 1 specific video sizing */
+        .project1-video {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+        }
+        /* YouTube embeds */
+        .yt-embed {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+        .yt-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .video-caption {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='../../'">Andrew <span>Ordway</span></div>
+        <nav>
+            <a href="../../#home">Portfolio</a>
+            <a href="../../#about">About</a>
+        </nav>
+    </header>
+    <div class="page active">
+        <style>
+            .doc-frame { width: 100%; height: 1100px; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); background: #fff; display: block; }
+            .doc-link { text-align: center; margin-top: 16px; font-size: 15px; }
+            .doc-link a { color: var(--accent); font-weight: 500; }
+            @media (max-width: 768px) { .doc-frame { height: 80vh; } }
+        </style>
+        <div class="container">
+            <a href="../../#home" class="back-button">← Back to Portfolio</a>
+            <div class="project-detail">
+                <div class="eyebrow">MAE 3260 &nbsp;·&nbsp; Final Group Work</div>
+                <h1>Pace Yourself: Modeling the Heart’s Response to Running Paces as a First-Order System</h1>
+            </div>
+            <iframe class="doc-frame" src="pace_yourself_report.pdf#view=FitH" title="Pace Yourself: Modeling the Heart’s Response to Running Paces as a First-Order System"></iframe>
+            <p class="doc-link">If the report does not display, <a href="pace_yourself_report.pdf" target="_blank">open the PDF in a new tab</a>.</p>
+        </div>
+    </div>
+</body>
+</html>
