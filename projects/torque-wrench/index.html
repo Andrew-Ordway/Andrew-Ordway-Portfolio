@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Torque Wrench Design | Andrew Ordway | Mechanical Engineering Portfolio</title>
+    <title>MAE 3270 Torque Wrench Design Project | Andrew Ordway | Mechanical Engineering Portfolio</title>
     <meta name="description" content="Portfolio of Andrew Ordway, Mechanical Engineering student at Cornell University, featuring CAD design, mechanical systems, and prototyping projects.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -796,21 +796,28 @@
         <div class="container">
             <a href="../../#home" class="back-button">← Back to Portfolio</a>
             <div class="project-detail">
-                <div class="eyebrow">MAE 3270 &nbsp;·&nbsp; Fall 2026</div>
-                <h1>Torque Wrench Design: Hand Calculations, CAD, and FEA</h1>
+                <div class="eyebrow">Fall 2026</div>
+                <h1>MAE 3270 Torque Wrench Design Project</h1>
             </div>
 
             <div class="holo-block">
                 <h2 class="holo-heading">Overview</h2>
-                <p class="holo-text">The goal was to design a non-ratcheting 3/8 in drive torque wrench, rated for 600 in-lbf, that indicates torque through the deflection of its handle. The design had to deflect at least 1 in at the rated torque while meeting a safety factor of 2 against yielding, 2 against crack growth from an assumed 0.04 in crack, and 1.5 against fatigue for 10<sup>5</sup> cycles of fully reversed loading. I sized the design with hand calculations in Python, modified the CAD geometry in Ansys Discovery, and checked the result with finite element analysis in Ansys Mechanical. I completed this project individually.</p>
+                <p class="holo-text">The goal of this project was to design a non-ratcheting 3/8 in drive torque wrench rated for 600 in-lbf. More specifically, the wrench must also meet four more requirements:</p>
+                <ol class="holo-text tw-left" style="max-width: 760px; margin: 16px auto 0;">
+                    <li><strong>Deflection:</strong> Bend at least 1 inch in the direction of the applied force at the rated torque.</li>
+                    <li><strong>Yielding (SF = 2):</strong> Must not permanently deform and must have a minimum safety factor of 2.</li>
+                    <li><strong>Crack Growth (SF = 2):</strong> Must not let a preexisting crack (assumed 0.04 in deep) grow and must have a minimum safety factor of 2.</li>
+                    <li><strong>Fatigue (SF = 1.5):</strong> Must be able to sustain at least 10<sup>5</sup> cycles of fully reversed torque, T&nbsp;=&nbsp;±600&nbsp;in-lbf.</li>
+                </ol>
+                <p class="holo-text" style="margin-top: 16px;">I sized the design with hand calculations in Python, modified the CAD geometry in Ansys Discovery, and checked the result with finite element analysis in Ansys Mechanical.</p>
             </div>
 
             <!-- 1. BASELINE -->
             <div class="holo-block">
                 <h2 class="holo-heading">1. Baseline Design</h2>
-                <p class="holo-text">The baseline is a 16 in M42 steel bar, 0.45 in wide in the bending direction and 0.50 in thick. I modeled the handle as a cantilever clamped at the drive with a lateral force F = M/L = 37.5 lbf at the tip.</p>
-                <div class="tw-eq">σ = 6M / (b h<sup>2</sup>) &nbsp;&nbsp;&nbsp; δ = F L<sup>3</sup> / (3 E I), &nbsp; I = b h<sup>3</sup> / 12</div>
-                <p class="holo-text">In Ansys, I fixed the upper 0.4 in of the drive and applied 37.5 lbf to the tip face. The mesh used 0.25 in global sizing, 0.06 in sizing on the drive, and MultiZone hex elements (5,656 nodes).</p>
+                <p class="holo-text">The baseline is a 16 in M42 steel bar with a 0.45 in width in the bending direction and a 0.50 in thickness.</p>
+
+                <p class="holo-text" style="margin-top: 16px;">In Ansys, I applied a lateral force of 37.5 lbf to the tip face while fixing the upper 0.4 in of the drive. In terms of the mesh, I used 0.25 in global sizing, 0.06 in sizing on the drive, and MultiZone hex elements (5,656 nodes).</p>
                 <table class="tw-table">
                     <tr><th></th><th>Hand calculation</th><th>FEM</th></tr>
                     <tr><td>Max normal stress</td><td>35.6 ksi</td><td>72.1 ksi (peak at the drive corner)</td></tr>
@@ -822,21 +829,21 @@
                 </div>
 
                 <h2 class="holo-heading" style="font-size: 26px; margin-top: 48px;">How do the stresses compare?</h2>
-                <p class="holo-text tw-left">The FEM peak (72.1 ksi) is about twice the hand calculation (35.6 ksi). The peak sits at the sharp corner where the handle meets the drive, right next to the fixed support. Beam theory assumes a uniform bar and ignores this geometry. In the FEM, a sharp re-entrant corner next to a rigid constraint creates a stress concentration that behaves like a singularity: the peak keeps rising as the mesh is refined, so it is not a reliable stress value. Away from the corner, the stress along the handle follows the bending pattern that beam theory predicts, with tension on one side and compression on the other.</p>
+                <p class="holo-text tw-left">The FEM maximum normal stress (72.1 ksi) is double that of the hand calculated value (35.6 ksi). The FEM peak is at the corner where the handle meets the drive. The hand calculated value is so much lower because beam theory assumes a uniform bar, which is not the case in reality. In the FEM, the sharp corner creates a stress concentration, which is why the peak FEM normal stress is double the hand calculation. Away from the corner, the two normal stresses are largely the same, since the FEM stress pattern along the handle follows beam theory.</p>
 
                 <h2 class="holo-heading" style="font-size: 26px; margin-top: 32px;">How do the deflections compare?</h2>
-                <p class="holo-text tw-left">The FEM deflection (0.467 in) is about 11% larger than the hand calculation (0.421 in). The beam model treats the handle as perfectly clamped at the drive. In the FEM, only the upper 0.4 in of the drive is fixed, so the lower part of the drive and the joint bend and twist slightly. That small rotation at the root is multiplied by the 16 in lever arm. Shear deformation adds a little more, but with a long, slender bar that effect is small.</p>
+                <p class="holo-text tw-left">The FEM deflection (0.467 in) is about 11% larger than the hand calculation (0.421 in) because the hand calculation assumes that the handle is perfectly clamped at the drive. In contrast, only the upper 0.4 in of the drive is fixed in the FEM, which allows the unfixed lower part of the drive to bend and twist slightly.</p>
             </div>
 
             <!-- 2. IMPROVED DESIGN -->
             <div class="holo-block">
                 <h2 class="holo-heading">2. Improved Design</h2>
-                <p class="holo-text tw-left">The baseline fails two requirements: it deflects only 0.42 in, and its crack growth safety factor is 1.06. Combining the stress and deflection equations shows what drives the design:</p>
+                <p class="holo-text tw-left">The baseline fails 2 of the requirements, with 0.42 inches of deflection and a crack growth safety factor of 1.06. To figure out how and what exactly needs to be changed in the design, I combined the stress and deflection equations σ = 6M/(b h<sup>2</sup>) and δ = F L<sup>3</sup>/(3 E I) with I = b h<sup>3</sup>/12 to get:</p>
                 <div class="tw-eq">δ = 2 σ L<sup>2</sup> / (3 E h)</div>
-                <p class="holo-text tw-left">For a given allowable stress, deflection grows with L<sup>2</sup> and falls with E and with h. So the best material can run at a high allowable stress relative to its stiffness. The allowable stress is the smallest of the three limits: σ<sub>y</sub>/2, K<sub>IC</sub>/(2 · 1.12√(πa)), and S<sub>f</sub>/1.5.</p>
+                <p class="holo-text tw-left">This equation means that for a given stress, deflection increases with L<sup>2</sup> and decreases with E and h. As a result, I am looking for a material that has a considerably higher allowable stress compared to its stiffness.</p>
 
                 <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Material: 7075-T6 aluminum</h2>
-                <p class="holo-text tw-left">7075-T6 has about one third the stiffness of steel, so it deflects about three times as much at the same stress. Its limits are yield 33.4 ksi, crack growth 30.5 ksi, and fatigue 20.0 ksi, so fatigue governs and the design runs at about 20 ksi. It is also cheap ($2.72/lb), light, and recyclable. I also considered 17-4PH stainless steel, which can meet the requirements, but it is heavier and costs more per pound.</p>
+                <p class="holo-text tw-left">The material I ended up choosing was 7075-T6 because it has about one third the stiffness of steel, meaning that it deflects about 3 times as much at the same stress. Its limits are yield 33.4 ksi, crack growth 30.5 ksi, and fatigue 20.0 ksi, which means the design runs at about 20 ksi. Additionally, 7075-T6 is a cheap ($2.72/lb), light, and recyclable material, which makes it a better choice compared to other materials such as 17-4PH stainless steel, which meets all of the property requirements but is much heavier and pricier.</p>
                 <table class="tw-table">
                     <tr><th>Property (Granta)</th><th>Range</th><th>Value used</th></tr>
                     <tr><td>Young's modulus</td><td>10 to 11 Msi</td><td>10.5 Msi</td></tr>
@@ -850,7 +857,7 @@
                 <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">I used the low end of each strength range to stay conservative.</p>
 
                 <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Geometry</h2>
-                <p class="holo-text tw-left">My first iteration kept L = 16 in. To reach 1 in of deflection at 20 ksi, the bar would need to be only about 0.3 in wide and 2.1 in thick. That is narrower than the 3/8 in (0.375 in) drive it carries, so I rejected it. Instead I kept the baseline width of h = 0.45 in, so the joint to the drive stays the same, and lengthened the handle to L = 20 in to reach the deflection target. I then set the thickness to b = 0.90 in to hold the stress at the fatigue limit. I also considered a round bar, but a single diameter cannot set stiffness and strength separately, and it would need to be about 24 in long.</p>
+                <p class="holo-text tw-left">To meet all of the requirements, I increased the handle length from 16 to 20 inches (to get a deflection greater than 1 inch) and increased the thickness to 0.90 inches (to keep the stress below the fatigue limit). I kept the width at 0.45 inches so that the handle still fits the 3/8 in drive.</p>
                 <table class="tw-table">
                     <tr><th>Requirement</th><th>Target</th><th>Baseline</th><th>My design</th></tr>
                     <tr><td>Deflection at 600 in-lbf</td><td>≥ 1 in</td><td>0.421 in ✗</td><td>1.115 in ✓</td></tr>
@@ -884,8 +891,8 @@
                     <figure class="tw-fig"><img src="../../Images/tw_design_normal_stress.png" alt="Design normal stress contour"><figcaption>Normal stress along the handle. The 73.2 ksi peak is at the sharp drive corner.</figcaption></figure>
                 </div>
                 <figure class="tw-fig"><img src="../../Images/tw_design_vonmises_probe.png" alt="Von Mises stress with probe values on the handle"><figcaption>Von Mises stress with probes on the handle near the drive: 17.7 and 21.5 ksi.</figcaption></figure>
-                <p class="holo-text tw-left" style="margin-top: 28px;">The FEM deflection of 1.317 in meets the requirement and is about 18% above the hand calculation, for the same reason as in the baseline: the drive is not a perfectly rigid clamp. The gap is larger here because the thicker handle is stiffer relative to the drive, so the drive's flexibility is a larger share of the total deflection.</p>
-                <p class="holo-text tw-left">The peak stresses (73.2 ksi normal, 204 ksi von Mises) occur at a single point at the sharp corner next to the fixed support. As in the baseline, this is a singularity and does not represent the stress the handle actually carries. The rest of the handle is below about 22 ksi, and probes on the handle read 17.7 and 21.5 ksi, which bracket the hand-calculated 19.75 ksi. At the higher probe value, the yield safety factor is 3.1. The fatigue safety factor drops to 1.40, slightly below the 1.5 target. That point is right next to the sharp drive corner, so the shortfall comes from the local stress concentration rather than the nominal bending stress. Adding a fillet at the drive-to-handle joint would be my first change in a next iteration. The fatigue strength I used is also the low end of the Granta band; the middle of the band gives about 1.5.</p>
+                <p class="holo-text tw-left" style="margin-top: 28px;">The FEM deflection was 1.317 inches, which meets the 1 inch requirement. As mentioned briefly above, the higher deflection compared to the hand calculation is because the drive also bends slightly.</p>
+                <p class="holo-text tw-left">The highest stresses occur at the sharp corner near the drive. However, the stress number shown is not representative of the actual handle stress because the corner creates a stress singularity in the FEM. Outside of the corner, though, the stresses are accurate and stay below 22 ksi. Although the yield safety factor exceeds the requirement (with a value here of 3.1), the fatigue safety factor of 1.40 was slightly under the 1.5 target. A possible solution would be to add a fillet where the handle meets the drive, which would have a twofold effect of reducing stress and improving the fatigue safety factor.</p>
 
                 <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Weight, Cost, and Sustainability</h2>
                 <table class="tw-table">
@@ -897,17 +904,17 @@
                     <tr><td>Fresh water corrosion resistance</td><td>Acceptable</td><td>Excellent</td></tr>
                 </table>
                 <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">Weight and cost are for the handle bar only, using the full 22 in length from the CAD model. The hand-calculation script uses the 20 in loaded length, which gives 0.82 lb and $2.23.</p>
-                <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">One drawback Granta flags: 7075-T6 is highly susceptible to stress corrosion cracking in chloride environments, and its weldability is poor. A protective anodized finish and a design with no welds would address both for a hand tool.</p>
+
             </div>
 
             <!-- 3. REFLECTION -->
             <div class="holo-block">
                 <h2 class="holo-heading">Reflection</h2>
                 <div class="reflection tw-left">
-                    <p><strong>Other factors for a product I would sell.</strong> Ergonomics would come first: a 0.45 in wide aluminum bar is uncomfortable to pull on, so it needs a real grip. I would also need a way to read and calibrate the indicator, protection against overloading past the rated torque, a finish that resists scratches and corrosion in a toolbox, and a look that makes the scale easy to read. Aluminum also dents more easily than steel, which matters for a tool that gets dropped.</p>
-                    <p><strong>What I would still need to learn.</strong> I would need to know how torque tools are standardized and calibrated (ISO 6789 covers this), how to design the drive square and its joint for real fatigue loading, and how parts like this are actually manufactured and quoted. I would also need better FEM skills, such as running mesh convergence studies and handling stress concentrations properly, instead of probing around them.</p>
-                    <p><strong>How I would learn it.</strong> I would start with the standards and with textbooks on fatigue and machine design, such as Shigley's. Then I would talk to people who do this work: machinists in the Cornell shops, TAs and faculty, and engineers at tool companies. Taking apart a commercial torque wrench would also teach me a lot about how the details are handled. Supplier catalogs and material datasheets would give real numbers for cost and properties.</p>
-                    <p><strong>Lifelong learning.</strong> This project showed me how much a first-cut design leaves out. My hand calculations passed every requirement, but the FEM still found a stress concentration that I would not have noticed otherwise. Tools, materials, and standards keep changing, so the knowledge I graduate with will not be enough on its own. I plan to keep learning the way this project worked: build something, check it against a better model or a test, and figure out why they disagree.</p>
+                    <p><strong>Other factors for a product I would sell.</strong> Firstly, another factor to consider would be comfort of use, which would mean that the aluminum bar would need a proper grip. Outside of aesthetics, some useful additions would be an easy-to-read scale, corrosion resistance, and some safeguards against overloading. Lastly, since aluminum dents fairly easily, some sort of protective coating could help prevent these dents from everyday use and drops.</p>
+                    <p><strong>What I would still need to learn.</strong> I still have a lot more technical skills and knowledge to learn. For example, I would need to learn more not only about the industry standards and calibration for torque wrenches but also how to best (and most accurately) analyze stress concentrations using FEM.</p>
+                    <p><strong>How I would learn it.</strong> I would try to use a three-pronged approach. First, I would try to build on my general knowledge by reading common engineering standards and textbooks. Second, I would try to learn from experts such as professors and industry engineers, who could help bridge many of the gaps from theory to practice. Lastly, I would try to get hands-on experience by taking apart a torque wrench to better understand how its mechanisms work.</p>
+                    <p><strong>Lifelong learning.</strong> Lifelong learning is essential for engineers because the field is always evolving. There are always new tools and materials to learn about and use, and new skills to learn. Throughout my career, I would continue to use the same three-pronged approach to keep learning these types of skills.</p>
                 </div>
             </div>
 
