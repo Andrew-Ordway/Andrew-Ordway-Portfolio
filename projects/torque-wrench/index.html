@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torque Wrench Design | Andrew Ordway | Mechanical Engineering Portfolio</title>
+    <meta name="description" content="Portfolio of Andrew Ordway, Mechanical Engineering student at Cornell University, featuring CAD design, mechanical systems, and prototyping projects.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Tries each path in data-fallback (separated by |) until one loads
+        function nextSrc(img) {
+            var list = (img.getAttribute('data-fallback') || '').split('|').filter(Boolean);
+            if (!list.length) { img.onerror = null; return; }
+            img.src = list.shift();
+            img.setAttribute('data-fallback', list.join('|'));
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #f7f5f1;
+            --surface: #ffffff;
+            --ink: #17181c;
+            --ink-soft: #5a5d64;
+            --ink-faint: #8a8d94;
+            --line: #e6e1d7;
+            --accent: #2c4a6e;
+            --accent-soft: #eaeff5;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px rgba(23, 24, 28, 0.06);
+            --shadow-md: 0 10px 30px rgba(23, 24, 28, 0.08);
+            --shadow-lg: 0 24px 60px rgba(23, 24, 28, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        a { color: inherit; }
+
+        img, video { max-width: 100%; }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(247, 245, 241, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 24px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .logo {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 19px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav a {
+            color: var(--ink-soft);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 9px 18px;
+            border-radius: 999px;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        nav a:hover {
+            color: var(--ink);
+            background: var(--accent-soft);
+        }
+
+        nav a.active {
+            color: #fff;
+            background: var(--accent);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 72px 60px 100px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 18px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 1.5px;
+            background: var(--accent);
+            display: inline-block;
+        }
+
+        .page-intro {
+            max-width: 640px;
+            margin-bottom: 56px;
+        }
+
+        .page-intro h1 {
+            font-size: 46px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .page-intro p {
+            font-size: 17px;
+            color: var(--ink);
+            line-height: 1.7;
+        }
+
+        /* Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 8px;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+
+        .project-card .card-media {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: #eae7df;
+        }
+
+        .project-image {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .project-card:hover .project-image {
+            transform: scale(1.06);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-family: 'Fraunces', serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(23, 24, 28, 0.55);
+            backdrop-filter: blur(4px);
+            padding: 5px 11px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        .project-title {
+            padding: 24px 24px 28px;
+            font-size: 19px;
+            font-weight: 500;
+            line-height: 1.4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .project-title .arrow {
+            font-family: Inter, sans-serif;
+            font-size: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:hover .project-title .arrow {
+            transform: translateX(4px);
+        }
+
+        /* Upcoming (in-progress) project card */
+        .project-card.upcoming {
+            cursor: default;
+        }
+
+        .project-card.upcoming:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+            border-color: var(--line);
+        }
+
+        .project-card .card-media.upcoming-media {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-soft);
+        }
+
+        .upcoming-media svg {
+            width: 60%;
+            height: auto;
+            opacity: 0.5;
+        }
+
+        .project-status {
+            display: block;
+            margin-top: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink-faint);
+        }
+
+        /* About Page */
+        .about-section {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-section h1 {
+            font-size: 52px;
+            font-weight: 500;
+            margin-bottom: 28px;
+        }
+
+        .about-text {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+        }
+
+        .about-image {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            display: block;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--line);
+        }
+
+        /* Project Detail Page */
+        .project-detail {
+            text-align: center;
+            max-width: 780px;
+            margin: 0 auto 48px;
+        }
+
+        .project-detail h1 {
+            font-size: 54px;
+            font-weight: 500;
+            line-height: 1.15;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        .project-description {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+            text-align: center;
+            max-width: 880px;
+            margin: 0 auto 80px;
+        }
+
+        .section-heading {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin: 0 0 44px;
+        }
+
+        .cad-section h2 {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .cad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-bottom: 72px;
+        }
+
+        .cad-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .cad-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+
+        .cad-embed {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #eae7df;
+            margin-bottom: 20px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .cad-title {
+            font-family: 'Fraunces', serif;
+            font-size: 21px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .cad-description {
+            font-size: 15px;
+            line-height: 1.65;
+            color: var(--ink);
+        }
+
+        .other-section {
+            margin-top: 56px;
+        }
+
+        .other-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .other-grid img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Seattle Hologram write-up sections */
+        .holo-block {
+            max-width: 880px;
+            margin: 0 auto 72px;
+            text-align: center;
+        }
+
+        .holo-block h2.holo-heading {
+            font-size: 36px;
+            font-weight: 500;
+            text-align: center;
+            margin: 0 0 20px;
+        }
+
+        .holo-text {
+            font-size: 18px;
+            line-height: 1.85;
+            color: var(--ink);
+        }
+
+        .holo-media {
+            max-width: 720px;
+            margin: 32px auto 0;
+        }
+
+        .holo-media-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .holo-media video {
+            width: 100%;
+            max-height: 480px;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+
+        .holo-media-pair video {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+
+        .holo-media img,
+        .holo-media-pair img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tools Used */
+        .tools-groups {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .tools-group h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .tools-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tools-list li {
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--ink);
+        }
+
+        /* Reflection */
+        .reflection {
+            max-width: 680px;
+            margin: 0 auto;
+            padding-left: 22px;
+            border-left: 3px solid var(--accent);
+            text-align: left;
+        }
+
+        .reflection p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--ink);
+        }
+
+        .reflection p + p {
+            margin-top: 14px;
+        }
+
+        /* Page Navigation */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 44px;
+            color: var(--ink-soft);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 9px 16px 9px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            color: var(--ink);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* BrahMos Image Grid */
+        .brahmos-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 64px;
+        }
+
+        .brahmos-images img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1024px) {
+            .portfolio-grid, .cad-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-section, .video-grid, .brahmos-images {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 18px 24px;
+            }
+
+            .container {
+                padding: 44px 24px 72px;
+            }
+
+            .portfolio-grid, .cad-grid, .other-grid, .brahmos-images, .holo-media-pair, .tools-groups {
+                grid-template-columns: 1fr;
+            }
+
+            .project-detail h1 {
+                font-size: 36px;
+            }
+
+            .about-section h1 {
+                font-size: 34px;
+            }
+
+            .page-intro h1 {
+                font-size: 34px;
+            }
+
+            .section-heading, .cad-section h2, .holo-block h2.holo-heading {
+                font-size: 28px;
+            }
+        }
+        /* Additional BrahMos content styles */
+        .intro-section {
+            margin: 25px 0;
+            text-align: justify;
+            color: var(--ink);
+        }
+
+        .intro-section p {
+            margin: 15px 0;
+        }
+
+        .diagram-container {
+            text-align: center;
+            margin: 48px 0;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+        }
+
+        .diagram-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .calc-section {
+            margin: 32px 0;
+            padding: 5px 0;
+        }
+
+        .given-data {
+            margin: 20px 0;
+            padding: 18px 20px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        }
+
+        .final-answer {
+            margin: 10px 0;
+            padding: 12px 16px;
+            background-color: var(--accent-soft);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .explanation {
+            margin: 20px 0;
+            padding: 18px 20px;
+            background-color: #f4f8fb;
+            border-left: 3px solid var(--accent);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            text-align: justify;
+            color: var(--ink);
+        }
+
+        /* ===== FRACTIONS ===== */
+        .fraction {
+            display: inline-block;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .fraction .num {
+            display: block;
+            border-bottom: 1px solid black;
+            padding: 0 4px;
+        }
+
+        .fraction .den {
+            display: block;
+            padding: 0 4px;
+        }
+
+        /* ===== SQUARE ROOT ===== */
+        .sqrt {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .sqrt::before {
+            content: "√";
+            display: inline-block;
+            font-size: 1.2em;
+            line-height: 0.8;
+            margin-right: -3px;
+            vertical-align: middle;
+        }
+
+        .sqrt .radicand {
+            display: inline-block;
+            border-top: 1.5px solid currentColor;
+            padding: 2px 6px 0 6px;
+            white-space: nowrap;
+        }
+        .video-grid video {
+            max-height: 480px;
+            height: auto;
+            width: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+        /* Project 1 specific video sizing */
+        .project1-video {
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            display: block;
+        }
+        /* YouTube embeds */
+        .yt-embed {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            background: #000;
+        }
+        .yt-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .video-caption {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo" onclick="location.href='../../'">Andrew <span>Ordway</span></div>
+        <nav>
+            <a href="../../#home">Portfolio</a>
+            <a href="../../#about">About</a>
+        </nav>
+    </header>
+    <!-- Project 6: Torque Wrench Design (MAE 3270) -->
+    <div id="torque" class="page active">
+        <style>
+            #torque .tw-table { width: 100%; border-collapse: collapse; margin: 24px auto 0; font-size: 16px; text-align: left; }
+            #torque .tw-table th, #torque .tw-table td { border: 1px solid var(--line); padding: 8px 12px; }
+            #torque .tw-table th { background: rgba(0,0,0,0.04); font-weight: 600; }
+            #torque .tw-fig { margin: 32px auto 0; }
+            #torque .tw-fig img { width: 100%; display: block; border-radius: var(--radius-lg); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+            #torque .tw-fig figcaption { font-size: 15px; color: var(--ink); opacity: 0.75; margin-top: 10px; line-height: 1.6; }
+            #torque .tw-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+            #torque .tw-eq { font-family: Georgia, serif; font-size: 18px; margin: 18px 0; }
+            #torque .tw-left { text-align: left; }
+            #torque .tw-left li { margin-bottom: 8px; }
+            #torque p.tw-left + p.tw-left { margin-top: 16px; }
+            #torque pre { text-align: left; background: #f6f7f9; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+            @media (max-width: 700px) { #torque .tw-pair { grid-template-columns: 1fr; } }
+        </style>
+        <div class="container">
+            <a href="../../#home" class="back-button">← Back to Portfolio</a>
+            <div class="project-detail">
+                <div class="eyebrow">MAE 3270 &nbsp;·&nbsp; Fall 2026</div>
+                <h1>Torque Wrench Design: Hand Calculations, CAD, and FEA</h1>
+            </div>
+
+            <div class="holo-block">
+                <h2 class="holo-heading">Overview</h2>
+                <p class="holo-text">The goal was to design a non-ratcheting 3/8 in drive torque wrench, rated for 600 in-lbf, that indicates torque through the deflection of its handle. The design had to deflect at least 1 in at the rated torque while meeting a safety factor of 2 against yielding, 2 against crack growth from an assumed 0.04 in crack, and 1.5 against fatigue for 10<sup>5</sup> cycles of fully reversed loading. I sized the design with hand calculations in Python, modified the CAD geometry in Ansys Discovery, and checked the result with finite element analysis in Ansys Mechanical. I completed this project individually.</p>
+            </div>
+
+            <!-- 1. BASELINE -->
+            <div class="holo-block">
+                <h2 class="holo-heading">1. Baseline Design</h2>
+                <p class="holo-text">The baseline is a 16 in M42 steel bar, 0.45 in wide in the bending direction and 0.50 in thick. I modeled the handle as a cantilever clamped at the drive with a lateral force F = M/L = 37.5 lbf at the tip.</p>
+                <div class="tw-eq">σ = 6M / (b h<sup>2</sup>) &nbsp;&nbsp;&nbsp; δ = F L<sup>3</sup> / (3 E I), &nbsp; I = b h<sup>3</sup> / 12</div>
+                <p class="holo-text">In Ansys, I fixed the upper 0.4 in of the drive and applied 37.5 lbf to the tip face. The mesh used 0.25 in global sizing, 0.06 in sizing on the drive, and MultiZone hex elements (5,656 nodes).</p>
+                <table class="tw-table">
+                    <tr><th></th><th>Hand calculation</th><th>FEM</th></tr>
+                    <tr><td>Max normal stress</td><td>35.6 ksi</td><td>72.1 ksi (peak at the drive corner)</td></tr>
+                    <tr><td>Load-point deflection</td><td>0.421 in</td><td>0.467 in</td></tr>
+                </table>
+                <div>
+                    <figure class="tw-fig"><img src="../../Images/tw_baseline_deflection.png" alt="Baseline directional deformation in X"><figcaption>Baseline: deflection in X (bending direction), 0.467 in at the tip.</figcaption></figure>
+                    <figure class="tw-fig"><img src="../../Images/tw_baseline_normal_stress.png" alt="Baseline normal stress along the handle"><figcaption>Baseline: normal stress along the handle. The 72.1 ksi peak sits at the drive corner.</figcaption></figure>
+                </div>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 48px;">How do the stresses compare?</h2>
+                <p class="holo-text tw-left">The FEM peak (72.1 ksi) is about twice the hand calculation (35.6 ksi). The peak sits at the sharp corner where the handle meets the drive, right next to the fixed support. Beam theory assumes a uniform bar and ignores this geometry. In the FEM, a sharp re-entrant corner next to a rigid constraint creates a stress concentration that behaves like a singularity: the peak keeps rising as the mesh is refined, so it is not a reliable stress value. Away from the corner, the stress along the handle follows the bending pattern that beam theory predicts, with tension on one side and compression on the other.</p>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 32px;">How do the deflections compare?</h2>
+                <p class="holo-text tw-left">The FEM deflection (0.467 in) is about 11% larger than the hand calculation (0.421 in). The beam model treats the handle as perfectly clamped at the drive. In the FEM, only the upper 0.4 in of the drive is fixed, so the lower part of the drive and the joint bend and twist slightly. That small rotation at the root is multiplied by the 16 in lever arm. Shear deformation adds a little more, but with a long, slender bar that effect is small.</p>
+            </div>
+
+            <!-- 2. IMPROVED DESIGN -->
+            <div class="holo-block">
+                <h2 class="holo-heading">2. Improved Design</h2>
+                <p class="holo-text tw-left">The baseline fails two requirements: it deflects only 0.42 in, and its crack growth safety factor is 1.06. Combining the stress and deflection equations shows what drives the design:</p>
+                <div class="tw-eq">δ = 2 σ L<sup>2</sup> / (3 E h)</div>
+                <p class="holo-text tw-left">For a given allowable stress, deflection grows with L<sup>2</sup> and falls with E and with h. So the best material can run at a high allowable stress relative to its stiffness. The allowable stress is the smallest of the three limits: σ<sub>y</sub>/2, K<sub>IC</sub>/(2 · 1.12√(πa)), and S<sub>f</sub>/1.5.</p>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Material: 7075-T6 aluminum</h2>
+                <p class="holo-text tw-left">7075-T6 has about one third the stiffness of steel, so it deflects about three times as much at the same stress. Its limits are yield 33.4 ksi, crack growth 30.5 ksi, and fatigue 20.0 ksi, so fatigue governs and the design runs at about 20 ksi. It is also cheap ($2.72/lb), light, and recyclable. I also considered 17-4PH stainless steel, which can meet the requirements, but it is heavier and costs more per pound.</p>
+                <table class="tw-table">
+                    <tr><th>Property (Granta)</th><th>Range</th><th>Value used</th></tr>
+                    <tr><td>Young's modulus</td><td>10 to 11 Msi</td><td>10.5 Msi</td></tr>
+                    <tr><td>Poisson's ratio</td><td>0.325 to 0.335</td><td>0.33</td></tr>
+                    <tr><td>Yield strength</td><td>66.7 to 76.9 ksi</td><td>66.7 ksi</td></tr>
+                    <tr><td>Fracture toughness</td><td>24.2 to 24.4 ksi√in</td><td>24.2 ksi√in</td></tr>
+                    <tr><td>Fatigue strength, 10<sup>5</sup> cycles, R = −1</td><td>about 30 to 36 ksi (S-N curve)</td><td>30 ksi</td></tr>
+                    <tr><td>Density</td><td>0.100 to 0.102 lb/in<sup>3</sup></td><td>0.101 lb/in<sup>3</sup></td></tr>
+                    <tr><td>Price</td><td>$2.57 to $2.87/lb</td><td>$2.72/lb</td></tr>
+                </table>
+                <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">I used the low end of each strength range to stay conservative.</p>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Geometry</h2>
+                <p class="holo-text tw-left">My first iteration kept L = 16 in. To reach 1 in of deflection at 20 ksi, the bar would need to be only about 0.3 in wide and 2.1 in thick. That is narrower than the 3/8 in (0.375 in) drive it carries, so I rejected it. Instead I kept the baseline width of h = 0.45 in, so the joint to the drive stays the same, and lengthened the handle to L = 20 in to reach the deflection target. I then set the thickness to b = 0.90 in to hold the stress at the fatigue limit. I also considered a round bar, but a single diameter cannot set stiffness and strength separately, and it would need to be about 24 in long.</p>
+                <table class="tw-table">
+                    <tr><th>Requirement</th><th>Target</th><th>Baseline</th><th>My design</th></tr>
+                    <tr><td>Deflection at 600 in-lbf</td><td>≥ 1 in</td><td>0.421 in ✗</td><td>1.115 in ✓</td></tr>
+                    <tr><td>Yield safety factor</td><td>≥ 2</td><td>10.4 ✓</td><td>3.38 ✓</td></tr>
+                    <tr><td>Crack growth safety factor</td><td>≥ 2</td><td>1.06 ✗</td><td>3.09 ✓</td></tr>
+                    <tr><td>Fatigue safety factor</td><td>≥ 1.5</td><td>4.22 ✓</td><td>1.52 ✓</td></tr>
+                    <tr><td>Max bending stress</td><td></td><td>35.6 ksi</td><td>19.75 ksi</td></tr>
+                </table>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">CAD Model</h2>
+                <p class="holo-text tw-left">I modified the provided baseline geometry in Ansys Discovery, extending the handle by 4 in and thickening it by 0.4 in. I checked the final dimensions with the Measure tool.</p>
+                <figure class="tw-fig"><img src="../../Images/tw_cad_labeled.png" alt="CAD model of the torque wrench with key dimensions"><figcaption>Final geometry: 22.0 in overall, L = 20.0 in from drive to load point, 0.45 × 0.90 in cross-section, 3/8 in square drive.</figcaption></figure>
+                <div class="tw-pair">
+                    <figure class="tw-fig"><img src="../../Images/tw_cad_measure_length.png" alt="Measured overall length 22.000 in"><figcaption>Measured overall length: 22.000 in.</figcaption></figure>
+                    <figure class="tw-fig"><img src="../../Images/tw_cad_measure_thickness.png" alt="Measured thickness 0.900 in"><figcaption>Measured thickness: 0.900 in.</figcaption></figure>
+                </div>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Loads and Boundary Conditions</h2>
+                <figure class="tw-fig"><img src="../../Images/tw_bc.png" alt="Loads and boundary conditions in Ansys"><figcaption>A to D: fixed supports on the four side faces of the upper 0.4 in of the drive. E: 30 lbf in +X on the handle tip face (600 in-lbf / 20 in). Same mesh settings as the baseline.</figcaption></figure>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">FEM Results</h2>
+                <table class="tw-table">
+                    <tr><th></th><th>Hand calculation</th><th>FEM</th></tr>
+                    <tr><td>Load-point deflection (X)</td><td>1.115 in</td><td>1.317 in</td></tr>
+                    <tr><td>Stress on the handle near the drive</td><td>19.75 ksi</td><td>17.7 and 21.5 ksi (probes)</td></tr>
+                    <tr><td>Peak normal stress (Z)</td><td></td><td>73.2 ksi at the drive corner</td></tr>
+                    <tr><td>Peak von Mises stress</td><td></td><td>204 ksi at the drive corner</td></tr>
+                </table>
+                <div>
+                    <figure class="tw-fig"><img src="../../Images/tw_design_deflection.png" alt="Design directional deformation in X"><figcaption>Deflection in X: 1.317 in at the tip, above the 1 in requirement.</figcaption></figure>
+                    <figure class="tw-fig"><img src="../../Images/tw_design_normal_stress.png" alt="Design normal stress contour"><figcaption>Normal stress along the handle. The 73.2 ksi peak is at the sharp drive corner.</figcaption></figure>
+                </div>
+                <figure class="tw-fig"><img src="../../Images/tw_design_vonmises_probe.png" alt="Von Mises stress with probe values on the handle"><figcaption>Von Mises stress with probes on the handle near the drive: 17.7 and 21.5 ksi.</figcaption></figure>
+                <p class="holo-text tw-left" style="margin-top: 28px;">The FEM deflection of 1.317 in meets the requirement and is about 18% above the hand calculation, for the same reason as in the baseline: the drive is not a perfectly rigid clamp. The gap is larger here because the thicker handle is stiffer relative to the drive, so the drive's flexibility is a larger share of the total deflection.</p>
+                <p class="holo-text tw-left">The peak stresses (73.2 ksi normal, 204 ksi von Mises) occur at a single point at the sharp corner next to the fixed support. As in the baseline, this is a singularity and does not represent the stress the handle actually carries. The rest of the handle is below about 22 ksi, and probes on the handle read 17.7 and 21.5 ksi, which bracket the hand-calculated 19.75 ksi. At the higher probe value, the yield safety factor is 3.1. The fatigue safety factor drops to 1.40, slightly below the 1.5 target. That point is right next to the sharp drive corner, so the shortfall comes from the local stress concentration rather than the nominal bending stress. Adding a fillet at the drive-to-handle joint would be my first change in a next iteration. The fatigue strength I used is also the low end of the Granta band; the middle of the band gives about 1.5.</p>
+
+                <h2 class="holo-heading" style="font-size: 26px; margin-top: 40px;">Weight, Cost, and Sustainability</h2>
+                <table class="tw-table">
+                    <tr><th></th><th>Baseline (M42 steel)</th><th>My design (7075-T6)</th></tr>
+                    <tr><td>Weight</td><td>1.04 lb</td><td>0.90 lb (22 in bar)</td></tr>
+                    <tr><td>Material cost</td><td>$6.26</td><td>$2.45</td></tr>
+                    <tr><td>Recyclable</td><td>Yes</td><td>Yes</td></tr>
+                    <tr><td>Machinability</td><td>Average</td><td>Machining speed 250 sfm (Granta)</td></tr>
+                    <tr><td>Fresh water corrosion resistance</td><td>Acceptable</td><td>Excellent</td></tr>
+                </table>
+                <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">Weight and cost are for the handle bar only, using the full 22 in length from the CAD model. The hand-calculation script uses the 20 in loaded length, which gives 0.82 lb and $2.23.</p>
+                <p class="holo-text tw-left" style="font-size: 15px; margin-top: 12px;">One drawback Granta flags: 7075-T6 is highly susceptible to stress corrosion cracking in chloride environments, and its weldability is poor. A protective anodized finish and a design with no welds would address both for a hand tool.</p>
+            </div>
+
+            <!-- 3. REFLECTION -->
+            <div class="holo-block">
+                <h2 class="holo-heading">Reflection</h2>
+                <div class="reflection tw-left">
+                    <p><strong>Other factors for a product I would sell.</strong> Ergonomics would come first: a 0.45 in wide aluminum bar is uncomfortable to pull on, so it needs a real grip. I would also need a way to read and calibrate the indicator, protection against overloading past the rated torque, a finish that resists scratches and corrosion in a toolbox, and a look that makes the scale easy to read. Aluminum also dents more easily than steel, which matters for a tool that gets dropped.</p>
+                    <p><strong>What I would still need to learn.</strong> I would need to know how torque tools are standardized and calibrated (ISO 6789 covers this), how to design the drive square and its joint for real fatigue loading, and how parts like this are actually manufactured and quoted. I would also need better FEM skills, such as running mesh convergence studies and handling stress concentrations properly, instead of probing around them.</p>
+                    <p><strong>How I would learn it.</strong> I would start with the standards and with textbooks on fatigue and machine design, such as Shigley's. Then I would talk to people who do this work: machinists in the Cornell shops, TAs and faculty, and engineers at tool companies. Taking apart a commercial torque wrench would also teach me a lot about how the details are handled. Supplier catalogs and material datasheets would give real numbers for cost and properties.</p>
+                    <p><strong>Lifelong learning.</strong> This project showed me how much a first-cut design leaves out. My hand calculations passed every requirement, but the FEM still found a stress concentration that I would not have noticed otherwise. Tools, materials, and standards keep changing, so the knowledge I graduate with will not be enough on its own. I plan to keep learning the way this project worked: build something, check it against a better model or a test, and figure out why they disagree.</p>
+                </div>
+            </div>
+
+            <!-- 4. CODE -->
+            <div class="holo-block">
+                <h2 class="holo-heading">Hand Calculation Code</h2>
+                <p class="holo-text">Python script used to check the baseline and size the improved design.</p>
+<pre><code>import math
+
+M = 600.0
+a = 0.04
+Y = 1.12
+X0, XK, XS = 2.0, 2.0, 1.5
+
+
+def analyze(name, L, h, b, E, sy, KIC, sf, rho, cost):
+    F = M / L
+    I = b * h**3 / 12
+    sigma = M * (h / 2) / I
+    delta = F * L**3 / (3 * E * I)
+    K = Y * sigma * math.sqrt(math.pi * a)
+    weight = rho * L * b * h
+    print(f"\n{name}: L = {L} in, h = {h:.3f} in, b = {b:.3f} in")
+    print(f"  deflection       = {delta:.3f} in   {'OK' if delta &gt;= 1 else 'FAIL'}")
+    print(f"  max stress       = {sigma/1e3:.2f} ksi")
+    print(f"  SF yield         = {sy/sigma:.2f}   {'OK' if sy/sigma &gt;= X0 else 'FAIL'}")
+    print(f"  SF crack growth  = {KIC/K:.2f}   {'OK' if KIC/K &gt;= XK else 'FAIL'}")
+    print(f"  SF fatigue       = {sf/sigma:.2f}   {'OK' if sf/sigma &gt;= XS else 'FAIL'}")
+    print(f"  weight = {weight:.2f} lb, material cost = ${weight*cost:.2f}")
+
+
+def allowable_stress(sy, KIC, sf):
+    return min(sy / X0, KIC / (XK * Y * math.sqrt(math.pi * a)), sf / XS)
+
+
+def size_for_deflection(L, E, s_allow, delta_target):
+    h = 2 * s_allow * L**2 / (3 * E * delta_target)
+    b = 6 * M / (s_allow * h**2)
+    return h, b
+
+
+analyze("Baseline, M42 steel", 16, 0.45, 0.50,
+        E=32e6, sy=370e3, KIC=15e3, sf=150e3, rho=0.29, cost=6.0)
+
+E, sy, KIC, sf, rho, cost = 10.5e6, 66.7e3, 24.2e3, 30e3, 0.101, 2.72
+s_allow = allowable_stress(sy, KIC, sf)
+print(f"\n7075-T6 allowable stress = {s_allow/1e3:.1f} ksi (fatigue governs)")
+
+h16, b16 = size_for_deflection(16, E, s_allow, 1.1)
+print(f"L = 16 in would need h = {h16:.2f} in, b = {b16:.2f} in (rejected)")
+
+analyze("Final design, 7075-T6 aluminum", 20, 0.45, 0.90,
+        E=E, sy=sy, KIC=KIC, sf=sf, rho=rho, cost=cost)</code></pre>
+                <p class="holo-text tw-left" style="font-size: 15px;">Output:</p>
+<pre><code>Baseline, M42 steel: L = 16 in, h = 0.450 in, b = 0.500 in
+  deflection       = 0.421 in   FAIL
+  max stress       = 35.56 ksi
+  SF yield         = 10.41   OK
+  SF crack growth  = 1.06   FAIL
+  SF fatigue       = 4.22   OK
+  weight = 1.04 lb, material cost = $6.26
+
+7075-T6 allowable stress = 20.0 ksi (fatigue governs)
+L = 16 in would need h = 0.30 in, b = 2.06 in (rejected)
+
+Final design, 7075-T6 aluminum: L = 20 in, h = 0.450 in, b = 0.900 in
+  deflection       = 1.115 in   OK
+  max stress       = 19.75 ksi
+  SF yield         = 3.38   OK
+  SF crack growth  = 3.09   OK
+  SF fatigue       = 1.52   OK
+  weight = 0.82 lb, material cost = $2.23</code></pre>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
